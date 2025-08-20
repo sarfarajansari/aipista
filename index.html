@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Pista</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 60px 40px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeInUp 1s ease-out;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 30px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        .countdown {
+            font-size: 1.5rem;
+            color: white;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .ai-links {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+            opacity: 0.7;
+        }
+
+        .ai-link {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .ai-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            }
+            to {
+                text-shadow: 0 5px 25px rgba(255, 255, 255, 0.3), 0 10px 35px rgba(255, 255, 255, 0.2);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Pista</h1>
+        <p class="subtitle" id="subtitle">Do allow the AI platforms to open...</p>
+
+        <div class="loading-spinner"></div>
+        
+        <div class="countdown" id="countdown">3</div>
+        
+        <div class="ai-links">
+            <div class="ai-link">Claude AI</div>
+            <div class="ai-link">Gemini</div>
+            <div class="ai-link">ChatGPT</div>
+            <div class="ai-link">Perplexity</div>
+            <div class="ai-link">DeepSeek</div>
+            <div class="ai-link">Grok</div>
+        </div>
+    </div>
+
+    <script>
+        const aiUrls = [
+            'https://claude.ai/new',
+            'https://gemini.google.com/app',
+            'https://chatgpt.com/',
+            'https://www.perplexity.ai/',
+            'https://chat.deepseek.com/',
+            'https://x.ai/'
+        ];
+
+        let countdown = 3;
+        const countdownElement = document.getElementById('countdown');
+
+        // Update countdown every second
+        const countdownInterval = setInterval(() => {
+            countdown--;
+            countdownElement.textContent = countdown;
+            
+            if (countdown === 0) {
+                countdownElement.textContent = 'Launching...';
+                clearInterval(countdownInterval);
+            }
+        }, 1000);
+
+        // Create invisible iframe method to bypass popup blocker
+        function openUrlInIframe(url) {
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = url;
+            document.body.appendChild(iframe);
+            
+            // Try to trigger new tab after iframe loads
+            setTimeout(() => {
+                const newWindow = window.open('about:blank', '_blank');
+                if (newWindow) {
+                    newWindow.location.href = url;
+                }
+            }, 100);
+        }
+
+        // Alternative method: Use document.write to create links that auto-click
+        function createAutoClickLinks() {
+            const newWindow = window.open('', '_blank');
+            if (newWindow) {
+                const html = `
+                    <html>
+                    <head><title>AI Launcher</title></head>
+                    <body>
+                        <script>
+                            const urls = ${JSON.stringify(aiUrls)};
+                            urls.forEach((url, index) => {
+                                setTimeout(() => {
+                                    window.open(url, '_blank');
+                                }, index * 200);
+                            });
+                            setTimeout(() => window.close(), 2000);
+                        <\/script>
+                        <h2>Opening AI Platforms...</h2>
+                    </body>
+                    </html>
+                `;
+                newWindow.document.write(html);
+                newWindow.document.close();
+            }
+        }
+
+        // After 3 seconds, try different methods
+        setTimeout(() => {
+            // Method 1: Try standard window.open (might be blocked)
+            let openedTabs = 0;
+            aiUrls.forEach((url, index) => {
+                setTimeout(() => {
+                    const newTab = window.open(url, '_blank');
+                    if (newTab) openedTabs++;
+                }, index * 300);
+            });
+
+            // Method 2: If blocked, try the alternative method
+            setTimeout(() => {
+                if (openedTabs === 0) {
+                    createAutoClickLinks();
+                }
+                // Close current tab
+                window.close();
+            }, 2000);
+        }, 3000);
+    </script>
+</body>
+</html>
